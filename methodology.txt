@@ -1,0 +1,41 @@
+Quantization experiment methodology
+
+Models
+- Qwen/Qwen2.5-1.5B-Instruct, checkpoint revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306
+- microsoft/Phi-4-mini-instruct, checkpoint revision cfbefacb99257ffa30c83adab238a50856ac3083
+- meta-llama/Llama-3.2-1B-Instruct, checkpoint revision 9213176726f574b556790deb65791e0c5aa438b6
+
+Tooling
+- llama.cpp commit: 46eb1742d
+- Host: Apple arm64, Apple M4
+- Backend: Metal
+- Conversion baseline: F16 GGUF
+
+Calibration and formats
+- Dataset: WikiText-2 raw training split
+- Context size: 512 tokens; calibration: 200 chunks per model
+- Training split SHA-256: 6707892fa3788b5ab9ed78ab5ff37d9fe825f6011a2ad4fcd6a6d467f0e7da57
+- Formats: F16, Q8_0, Q4_K_M, Q4_K_M with imatrix, IQ3_S with imatrix, IQ2_XS with imatrix
+- Q8_0 does not use an importance matrix.
+- The matrix was calibrated on the same model and WikiText-2 training subset used for that model.
+
+Preliminary perplexity sweep
+- Dataset: WikiText-2 raw test split
+- Context size: 512 tokens; first 100 chunks; approximately 51,200 evaluation tokens
+- Test split SHA-256: 173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08
+- Batch size: 2048; micro-batch size: 512; GPU layers: 99
+- Perplexity values compare formats within the same checkpoint. Do not compare them directly across model families.
+
+Preliminary MMLU sweep
+- Dataset: mmlu-test.bin from ikawrakow/validation-datasets-for-llama.cpp
+- Dataset revision: 37884b81b4957f1950a53b6ff48d77c8dd5e430c
+- Dataset SHA-256: 88bbb0b99f0ac75dc63b82017d301be2e6b1b922b6a6eb508df41e5ac4396b5c
+- Evaluated tasks: deterministic 1,000-task subset selected by llama-perplexity
+- Scoring mode: llama-perplexity --multiple-choice
+- All six formats were evaluated for Phi-4-mini and Llama-3.2-1B. Qwen plain Q4_K_M was not evaluated on MMLU in this sweep.
+- Reported uncertainty is about 1.5 percentage points. Treat small differences as inconclusive.
+- Phi-4-mini runs reported SWA disabled; its results may be suboptimal.
+
+Scope and limitations
+- Results are preliminary subsets, not full WikiText-2 or full MMLU evaluations.
+- No inference speed or peak memory measurements were collected.

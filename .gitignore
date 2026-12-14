@@ -1,0 +1,4 @@
+data/
+models/
+logs/
+qwen2.5-1.5b-instruct-results.csv
